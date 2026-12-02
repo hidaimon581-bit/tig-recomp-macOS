@@ -24,7 +24,8 @@ levels, and the Java level editor (Test button). Not done: Steam achievements/st
 Run everything from inside the project folder (`build.sh` uses paths relative to it), and put quotes around any path
 with spaces in it, such as Steam's `Application Support` folder.
 ```
-cd /path/to/tig-recomp
+git clone https://github.com/hidaimon581-bit/tig-recomp-macOS
+cd tig-recomp-macOS
 ./build.sh "/path/to/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame"
 ```
 This reads your copy of the game binary, lifts it to C in `gen/`, and compiles `build/tig_recomp` (the recompiled game).
@@ -42,7 +43,7 @@ every time you run it. Steam's launch option (below) runs this same command for 
 ## Steam launch option
 Set the game's launch option to
 ```
-"/full/path/to/tig-recomp/launch.sh" %command%
+"/full/path/to/tig-recomp-macOS/launch.sh" %command%
 ```
 It starts the game for the normal entry and the level editor (`editor.sh`) for the editor entry. `editor.sh` makes a
 patched *copy* of the editor jar (`editor-patched/`) whose Test button runs `test_launch.sh`; your install is not modified.

@@ -1,8 +1,0 @@
-cmake_minimum_required(VERSION 3.20)
-project(tig_recomp C)
-set(CMAKE_C_STANDARD 11)
-file(GLOB GEN gen/*.c)
-add_executable(tig_recomp src/rt.c src/shims_libc.c src/main.c ${GEN})
-target_include_directories(tig_recomp PRIVATE include src gen)
-target_compile_options(tig_recomp PRIVATE -w -O1 -fno-strict-aliasing)
-target_link_libraries(tig_recomp PRIVATE m pthread)

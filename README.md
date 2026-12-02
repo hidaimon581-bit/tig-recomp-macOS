@@ -9,6 +9,7 @@ editor with a working Test button and supports Steam launching.
 > binary and generates the C code locally (`gen/`, git-ignored); the runtime maps the game's data from your install.
 > Steamworks SDK files are not included either; get `libsteam_api.dylib` (arm64) from Valve's SDK yourself.
 
+> This was made with Claude. Everything is thoroughly tested on a MacBook Air and I can confirm that it works, but I did not write any of this code. Turn away if you are against AI.
 ## Status
 Working on macOS arm64: boot, menus, gameplay, audio, Steam init, launching from Steam, native folder picker, custom
 levels, and the Java level editor (Test button). Not done: Steam achievements/stats/overlay (inert).

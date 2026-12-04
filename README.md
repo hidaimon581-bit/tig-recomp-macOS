@@ -29,7 +29,6 @@ git clone https://github.com/hidaimon581-bit/tig-recomp-macOS
 cd tig-recomp-macOS
 chmod +x *.sh
 ./build.sh
-$HOME/Library/Application Support/Steam/steamapps/common/TheImpossibleGame/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame
 ```
 `./build.sh` uses the game from Steam's default install location.
 If you installed it in another Steam library folder, pass that path instead, in quotes because of the spaces:
@@ -46,13 +45,14 @@ build/tig_recomp "$HOME/Library/Application Support/Steam/steamapps/common/TheIm
 `tig_recomp` contains no game data. At startup it loads the game's code layout and data segments from the original
 binary you pass, and the game's assets from that app's `Resources` folder, so a legitimate installed copy is required
 every time you run it. Steam's launch option (below) runs this for you; run it by hand only for testing (then also
-`. ./config.sh` first, so the Steam settings are set).
+`./config.sh` first, so the Steam settings are set).
 
 ## Steam launch option
 Set the game's launch option to
 ```
-"/full/path/to/tig-recomp-macOS/launch.sh" %command%
+"/Users/[user]/tig-recomp-macOS/launch.sh" %command%
 ```
+Replace `[user]` with your real username.
 It starts the game for the normal entry and the level editor (`editor.sh`) for the editor entry. `editor.sh` makes a
 patched *copy* of the editor jar (`editor-patched/`) whose Test button runs `test_launch.sh`; your install is not modified.
 If Steam's editor entry ignores launch options, `install_editor_hook.sh` swaps in a stub `Editor.sh` (original kept as

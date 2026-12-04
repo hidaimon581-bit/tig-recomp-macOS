@@ -1,10 +1,13 @@
 #!/bin/sh
-# Usage: ./build.sh /path/to/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame
+# Usage: ./build.sh [/path/to/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame]
+#        (without a path, the default Steam install location is used)
 # Needs: python3, GNU objdump with i386 support (macOS: `brew install binutils`, OBJDUMP=.../gobjdump), a C compiler.
 # macOS also needs SDL2 (`brew install sdl2 libvorbis mpg123`); a headless build (no window/audio) is produced elsewhere.
 # Env: SKIP_LIFT=1 reuse gen/;  JOBS=n parallel jobs (use 1 for readable errors);  HEADLESS_TEST=1 also build build/tig_headless
 set -e
-BIN="$1"; [ -f "$BIN" ] || { echo "usage: $0 <original i386 binary>"; exit 2; }
+BIN="${1:-$HOME/Library/Application Support/Steam/steamapps/common/TheImpossibleGame/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame}"
+[ -f "$BIN" ] || { echo "game not found at: $BIN"; echo "usage: $0 [path to TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame]"; exit 2; }
+echo "game binary: $BIN"
 if [ -z "$SKIP_LIFT" ]; then
   if [ -z "$OBJDUMP" ]; then
     for c in gobjdump /opt/homebrew/opt/binutils/bin/objdump /opt/homebrew/opt/binutils/bin/gobjdump /usr/local/opt/binutils/bin/objdump objdump; do

@@ -27,6 +27,8 @@ cd tig-recomp-macOS
 chmod +x *.sh
 ./build.sh
 ```
+This will take a little (>5 minutes at most), please be patient.
+
 `./build.sh` uses the game from Steam's default install location.
 If you installed it in another Steam library folder, pass that path instead:
 `./build.sh "/path/to/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame"`.

@@ -9,10 +9,10 @@ editor with a working Test button and supports Steam launching.
 > binary and generates the C code locally (`gen/`, git-ignored); the runtime maps the game's data from your install.
 > Steamworks SDK files are not included either; get `libsteam_api.dylib` (arm64) from Valve's SDK yourself.
 
-> This was made with Claude. Everything is thoroughly tested on a MacBook Air and I can confirm that it works, but I did not write any of this code. Turn away if you are against AI.
 ## Status
 Working on macOS arm64: boot, menus, gameplay, audio, Steam init, launching from Steam, native folder picker, custom
-levels, and the Java level editor (Test button). Not done: Steam achievements/stats/overlay (inert).
+levels, and the Java level editor (Test button). Steam stats and achievements are forwarded to the SDK's flat API; the overlay is injected by `launch.sh` when an arm64
+`gameoverlayrenderer.dylib` is found (Metal support in the overlay is up to Steam).
 
 ## Requirements
 * macOS on Apple Silicon, Xcode command line tools, Python 3
@@ -82,12 +82,13 @@ SteamUserStats/SteamUtils interface objects are inert, so achievements/stats are
 can exercise the game's own code on machines without Steam. It is never part of `tig_recomp`.
 
 ## Known gaps
-Steam achievements/callbacks; virtual-base offsets in type_info (none hit so far); one-phase unwinding.
+Steam overlay depends on Steam's macOS overlay supporting this Metal window; virtual-base offsets in type_info (none hit so far); one-phase unwinding.
 
 ## Tests (Linux or macOS, no window)
 `HEADLESS_TEST=1 ./build.sh <binary>`, then `TIG_APP=/path/to/TheImpossibleGame.app ./test/run_tests.sh`.
 Env: `TIG_HEADLESS_FRAMES`, `TIG_HEADLESS_KEYS="560:return,700:up:40"`, `TIG_DUMP_FRAMES=40,500`, `TIG_TRACE_EXC=1`,
-`TIG_LIB_DIR`, `TIG_RESOURCES`, `TIG_STEAM_LIB`.
+`TIG_LIB_DIR`, `TIG_RESOURCES`, `TIG_STEAM_LIB`, `TIG_TRACE_AUDIO=1` (log music/OpenAL calls), `TIG_TRACE_STEAM=1` (log Steam calls), `TIG_NO_OVERLAY=1`,
+`TIG_AL_SPLIT=<bytes>` (music buffers above this size, default 16 MiB, are split into queued parts; see `src/shims_al.c`).
 
 ## License
 MIT for the code in this repository (see `LICENSE`). The game, its assets and Steamworks belong to their owners.

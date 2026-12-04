@@ -8,6 +8,8 @@
 #include <dlfcn.h>
 #define S(name) void shim##name(CPU *c)
 #define A(n) ARG32(c,n)
+static int atr = -1;
+#define ATR(...) do { if (atr < 0) atr = getenv("TIG_TRACE_AUDIO") != 0; if (atr) fprintf(stderr, __VA_ARGS__); } while (0)
 
 /* ---------------- locating the host libraries ---------------- */
 static void *try_open(const char *const *names){
@@ -59,7 +61,7 @@ S(_ov_open_callbacks){          /* (datasource, OggVorbis_File*, initial, ibytes
     HOvCallbacks mcb = { m_read, m_seek, m_close, m_tell };
     int r = vf.open_callbacks(s, s->host_vf, 0, 0, mcb);
     if (r) { free(s->data); free(s->host_vf); free(s); RET32(c, (uint32_t)r); return; }
-    s->g_info = gmalloc(32); st32(gvf, rt_htok(s)); RET32(c, 0);
+    s->g_info = gmalloc(32); st32(gvf, rt_htok(s)); ATR("[ov] open vf=0x%x ds=0x%x bytes=%zu -> stream %p\n", gvf, ds, s->len, (void*)s); RET32(c, 0);
 }
 static Stream *stream_of(uint32_t gvf){ return rt_hptr(ld32(gvf)); }
 S(_ov_info){
@@ -70,14 +72,15 @@ S(_ov_info){
     st32(g+24, (uint32_t)hi->bitrate_window); st32(g+28, 0); RET32(c, g);
 }
 S(_ov_pcm_total){ Stream *s = stream_of(A(0)); int64_t r = s ? vf.pcm_total(s->host_vf, (int)A(1)) : -1; c->r[0] = (uint32_t)r; c->r[2] = (uint32_t)((uint64_t)r >> 32); }
-S(_ov_pcm_seek){ Stream *s = stream_of(A(0)); int64_t pos = (int64_t)(((uint64_t)A(2) << 32) | A(1)); RET32(c, s ? (uint32_t)vf.pcm_seek(s->host_vf, pos) : (uint32_t)-1); }
+S(_ov_pcm_seek){ Stream *s = stream_of(A(0)); ATR("[ov] pcm_seek vf=0x%x pos=%u stream=%p\n", A(0), A(1), (void*)s); int64_t pos = (int64_t)(((uint64_t)A(2) << 32) | A(1)); RET32(c, s ? (uint32_t)vf.pcm_seek(s->host_vf, pos) : (uint32_t)-1); }
 S(_ov_read){                    /* (vf, buffer, length, bigendianp, word, sgned, int *bitstream) */
-    Stream *s = stream_of(A(0)); if (!s) { RET32(c, (uint32_t)-1); return; }
+    Stream *s = stream_of(A(0)); if (!s) { ATR("[ov] read on dead vf=0x%x\n", A(0)); RET32(c, (uint32_t)-1); return; }
     long r = vf.read(s->host_vf, GPTR(A(1)), (int)A(2), (int)A(3), (int)A(4), (int)A(5), A(6) ? (int *)GPTR(A(6)) : 0);
+    { static unsigned nr; if ((nr++ & 255) == 0 || r <= 0) ATR("[ov] read vf=0x%x len=%u -> %ld (n=%u)\n", A(0), A(2), r, nr); }
     RET32(c, (uint32_t)(int32_t)r);
 }
 S(_ov_clear){
-    Stream *s = stream_of(A(0)); if (!s) { RET32(c, 0); return; }
+    Stream *s = stream_of(A(0)); ATR("[ov] clear vf=0x%x stream=%p\n", A(0), (void*)s); if (!s) { RET32(c, 0); return; }
     vf.clear(s->host_vf); if (s->g_close) { uint32_t a[1] = { s->g_ds }; guest_invoke(c, s->g_close, 1, a); }
     gfree(s->g_info); free(s->host_vf); free(s->data); st32(A(0), 0); RET32(c, 0);
 }

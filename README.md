@@ -23,24 +23,30 @@ levels, and the Java level editor (Test button). Steam stats and achievements ar
 * Java (any recent JDK) only for the level editor
 
 ## Build
-Run everything from inside the project folder (`build.sh` uses paths relative to it), and put quotes around any path
-with spaces in it, such as Steam's `Application Support` folder.
+Run everything from inside the project folder (`build.sh` uses paths relative to it).
 ```
 git clone https://github.com/hidaimon581-bit/tig-recomp-macOS
 cd tig-recomp-macOS
-./build.sh "/path/to/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame"
+chmod +x *.sh
+./build.sh
+$HOME/Library/Application Support/Steam/steamapps/common/TheImpossibleGame/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame
 ```
+`./build.sh` uses the game from Steam's default install location.
+If you installed it in another Steam library folder, pass that path instead, in quotes because of the spaces:
+`./build.sh "/path/to/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame"`.
+
 This reads your copy of the game binary, lifts it to C in `gen/`, and compiles `build/tig_recomp` (the recompiled game).
-It only builds; it does not start the game. The binary path is needed here as the lifter's input.
-`build.sh` finds GNU objdump automatically (or set `OBJDUMP`). `SKIP_LIFT=1` reuses `gen/` after the first build.
+It only builds; it does not start the game. `build.sh` finds GNU objdump automatically (or set `OBJDUMP`).
+`SKIP_LIFT=1 ./build.sh` reuses `gen/` after the first build (enough when only `src/` changed).
 
 ## Run
 ```
-build/tig_recomp "/path/to/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame"
+build/tig_recomp "$HOME/Library/Application Support/Steam/steamapps/common/TheImpossibleGame/TheImpossibleGame.app/Contents/MacOS/TheImpossibleGame"
 ```
 `tig_recomp` contains no game data. At startup it loads the game's code layout and data segments from the original
 binary you pass, and the game's assets from that app's `Resources` folder, so a legitimate installed copy is required
-every time you run it. Steam's launch option (below) runs this same command for you; run it by hand only for testing.
+every time you run it. Steam's launch option (below) runs this for you; run it by hand only for testing (then also
+`. ./config.sh` first, so the Steam settings are set).
 
 ## Steam launch option
 Set the game's launch option to

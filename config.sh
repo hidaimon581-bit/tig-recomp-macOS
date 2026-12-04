@@ -4,6 +4,10 @@ export TIG_STEAM_LIB="${TIG_STEAM_LIB:-$HOME/Documents/sdk/redistributable_bin/o
 export SteamAppId="${SteamAppId:-251630}" SteamGameId="${SteamGameId:-251630}"
 export TIG_TRACE_EXC=1
 
+# The game executable: inside the app bundle on macOS (so the Dock shows its name and icon), else the plain binary.
+TIG_EXE="$(dirname "${BASH_SOURCE[0]}")/build/The Impossible Game.app/Contents/MacOS/tig_recomp"
+[ -x "$TIG_EXE" ] || TIG_EXE="$(dirname "${BASH_SOURCE[0]}")/build/tig_recomp"
+
 # Steam overlay. Steam injects gameoverlayrenderer.dylib via DYLD_INSERT_LIBRARIES, but macOS strips that variable when
 # Steam starts these scripts through /bin/bash, so overlay_env re-adds it for tig_recomp only. TIG_NO_OVERLAY=1 disables it.
 overlay_lib() {

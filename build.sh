@@ -42,6 +42,33 @@ echo "implemented import shims: $(wc -l < build/shims_present.h)"
 compile_all gen/*.c
 $CC $ARCH build/*.o -o build/tig_recomp $LIBS
 echo "built build/tig_recomp"
+if [ "$(uname -s)" = Darwin ]; then
+  # Wrap the binary in an app bundle so the Dock shows the game's name and icon. The icon is copied from your
+  # installed game (it is the game's artwork, so it is not part of this repository).
+  APPB="build/The Impossible Game.app"; rm -rf "$APPB"; mkdir -p "$APPB/Contents/MacOS" "$APPB/Contents/Resources"
+  cp build/tig_recomp "$APPB/Contents/MacOS/tig_recomp"
+  ICON="$(dirname "$BIN")/../Resources/AppIcon.icns"
+  if [ -f "$ICON" ]; then cp "$ICON" "$APPB/Contents/Resources/AppIcon.icns"; else echo "note: $ICON not found; the Dock will show a generic icon"; fi
+  cat > "$APPB/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>The Impossible Game</string>
+  <key>CFBundleDisplayName</key><string>The Impossible Game</string>
+  <key>CFBundleExecutable</key><string>tig_recomp</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleIdentifier</key><string>io.github.tig-recomp-macos</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+  codesign --force --sign - "$APPB" >/dev/null 2>&1 || true   # ad-hoc signature covering Info.plist (no hardened runtime, so the Steam overlay can still load)
+  echo "built $APPB"
+fi
 if [ -n "$HEADLESS_TEST" ]; then   # test-only binary: Steam-gate test double, no window/audio (see README)
   $CC -std=gnu11 -O1 -w -DTIG_TEST_HARNESS -Iinclude -Isrc -c src/shims_misc.c -o build/th_misc.o
   $CC $(ls build/*.o | grep -v -e src_shims_misc -e th_misc) build/th_misc.o -o build/tig_headless $LIBS && echo "built build/tig_headless"

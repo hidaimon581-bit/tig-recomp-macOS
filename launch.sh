@@ -20,8 +20,8 @@ echo "using: $APP" >> "$DIR/launch.log"
 OVL="$(overlay_lib)"
 echo "overlay: ${OVL:-not found (or not arm64)}" >> "$DIR/launch.log"
 if [ -n "$OVL" ]; then
-  DYLD_INSERT_LIBRARIES="$OVL" "$DIR/build/tig_recomp" "$APP" >> "$DIR/launch.log" 2>&1
+  DYLD_INSERT_LIBRARIES="$OVL" "$TIG_EXE" "$APP" >> "$DIR/launch.log" 2>&1
 else
-  "$DIR/build/tig_recomp" "$APP" >> "$DIR/launch.log" 2>&1
+  "$TIG_EXE" "$APP" >> "$DIR/launch.log" 2>&1
 fi
 echo "exit code: $?" >> "$DIR/launch.log"
